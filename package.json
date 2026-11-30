@@ -1,0 +1,14 @@
+{
+  "name": "serialbench",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Simple, reliable cross-platform serial terminal",
+  "scripts": {
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "tauri": "tauri"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.13.0"
+  }
+}

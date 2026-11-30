@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SerialBench</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <!-- ===== Connection toolbar ===== -->
+  <header class="toolbar">
+    <div class="group">
+      <label for="port">Port</label>
+      <select id="port" title="Serial port"></select>
+      <input id="custom-port" size="16" placeholder="/dev/ttyS0 or COM7" title="Port path or name" hidden>
+      <button id="refresh" class="icon" title="Rescan ports">↻</button>
+    </div>
+    <div class="group">
+      <label for="baud">Baud</label>
+      <input id="baud" list="baud-list" inputmode="numeric" size="8" title="Baud rate (type any value)">
+      <datalist id="baud-list">
+        <option value="300"><option value="1200"><option value="2400"><option value="4800">
+        <option value="9600"><option value="19200"><option value="38400"><option value="57600">
+        <option value="115200"><option value="230400"><option value="460800"><option value="921600">
+        <option value="1000000"><option value="2000000">
+      </datalist>
+      <span id="frame" class="muted" title="Data bits, parity, stop bits — change in Settings">8N1</span>
+    </div>
+    <button id="connect" class="primary">Connect</button>
+    <span id="conn-state" class="pill">Disconnected</span>
+    <button id="settings-btn" class="icon" title="Settings">⚙</button>
+
+    <div class="spacer"></div>
+
+    <div class="group signals" title="Control lines. Click DTR/RTS to toggle them.">
+      <button id="dtr" class="toggle small" title="Data Terminal Ready (output)">DTR</button>
+      <button id="rts" class="toggle small" title="Request To Send (output)">RTS</button>
+      <span class="led" id="led-cts" title="Clear To Send (input)">CTS</span>
+      <span class="led" id="led-dsr" title="Data Set Ready (input)">DSR</span>
+      <span class="led" id="led-cd" title="Carrier Detect (input)">CD</span>
+      <span class="led" id="led-ri" title="Ring Indicator (input)">RI</span>
+      <button id="break" class="small" title="Send a 250 ms break signal">Break</button>
+    </div>
+  </header>
+
+  <!-- ===== View toolbar ===== -->
+  <nav class="toolbar view-bar">
+    <div class="seg" role="radiogroup" aria-label="View mode">
+      <button data-view="text" class="seg-btn">Text</button>
+      <button data-view="hex" class="seg-btn">Hex</button>
+    </div>
+    <button id="ts-btn" class="toggle small" title="Show a timestamp at the start of each line">Timestamps</button>
+    <button id="echo-btn" class="toggle small" title="Show what you send in the terminal (in a different color)">Show sent</button>
+    <button id="char-btn" class="toggle small" title="Keystrokes typed in the terminal area are sent immediately, like a classic terminal">Type in terminal</button>
+    <div class="spacer"></div>
+    <button id="capture-btn" class="toggle small" title="Record every received byte to a file">● Record</button>
+    <button id="save-btn" class="small" title="Save the visible text to a file">Save view…</button>
+    <button id="clear-btn" class="small" title="Clear the terminal (Ctrl/⌘+K)">Clear</button>
+  </nav>
+
+  <!-- ===== Terminal ===== -->
+  <main class="term-wrap">
+    <div id="term" tabindex="0" aria-label="Received data" aria-live="off"></div>
+    <button id="jump" class="jump" hidden>↓ Jump to latest</button>
+    <div id="drop-hint" class="drop-hint" hidden>Drop a file to send it</div>
+  </main>
+
+  <!-- ===== File send progress ===== -->
+  <section id="send-panel" class="send-panel" hidden>
+    <span id="send-name" class="send-name"></span>
+    <progress id="send-progress" max="1" value="0"></progress>
+    <span id="send-stats" class="muted"></span>
+    <button id="send-cancel" class="small danger">Cancel</button>
+  </section>
+
+  <!-- ===== Send bar ===== -->
+  <footer class="sendbar">
+    <div class="seg" role="radiogroup" aria-label="Send format">
+      <button data-sendmode="text" class="seg-btn" title="Send text">Text</button>
+      <button data-sendmode="hex" class="seg-btn" title="Send hex bytes, e.g. 48 65 6C 6C 6F or 0x0D,0x0A">Hex</button>
+    </div>
+    <input id="input" type="text" autocomplete="off" spellcheck="false" placeholder="Type a message and press Enter…">
+    <select id="eol" title="Added to the end of each text message">
+      <option value="none">No line ending</option>
+      <option value="lf">LF (\n)</option>
+      <option value="cr">CR (\r)</option>
+      <option value="crlf">CR+LF (\r\n)</option>
+    </select>
+    <button id="send" class="primary">Send</button>
+    <button id="sendfile" title="Send the raw bytes of a file (you can also drag a file onto the window)">Send File…</button>
+  </footer>
+
+  <div class="statusbar">
+    <span id="st-port">Not connected</span>
+    <span id="st-capture" class="rec" hidden></span>
+    <div class="spacer"></div>
+    <span id="st-msg" class="muted"></span>
+    <span>RX <b id="st-rx">0</b></span>
+    <span>TX <b id="st-tx">0</b></span>
+    <button id="reset-counts" class="link" title="Reset byte counters">reset</button>
+  </div>
+
+  <!-- ===== Settings dialog ===== -->
+  <dialog id="settings">
+    <form method="dialog">
+      <h2>Settings</h2>
+      <div class="cols">
+        <fieldset>
+          <legend>Port</legend>
+          <label>Data bits <select name="dataBits"><option>8</option><option>7</option><option>6</option><option>5</option></select></label>
+          <label>Parity <select name="parity"><option value="none">None</option><option value="even">Even</option><option value="odd">Odd</option></select></label>
+          <label>Stop bits <select name="stopBits"><option>1</option><option>2</option></select></label>
+          <label>Flow control <select name="flow"><option value="none">None</option><option value="hardware">Hardware (RTS/CTS)</option><option value="software">Software (XON/XOFF)</option></select></label>
+          <label class="check"><input type="checkbox" name="dtr"> Turn DTR on when connecting</label>
+          <label class="check"><input type="checkbox" name="rts"> Turn RTS on when connecting</label>
+          <label class="check"><input type="checkbox" name="autoReconnect"> Reconnect automatically if the device is unplugged</label>
+          <p class="hint">Many boards (e.g. Arduino) reset when DTR turns on.</p>
+        </fieldset>
+        <fieldset>
+          <legend>Receive display</legend>
+          <label>Text encoding <select name="encoding"><option value="utf8">UTF-8</option><option value="ascii">ASCII (show other bytes as hex)</option></select></label>
+          <label>New lines on <select name="newline"><option value="auto">CR, LF or CR+LF</option><option value="lf">LF only</option><option value="cr">CR only</option></select></label>
+          <label class="check"><input type="checkbox" name="hideAnsi"> Hide ANSI escape codes (colors, cursor moves)</label>
+          <label class="check"><input type="checkbox" name="showControl"> Show control characters (␍ ␊ ␀ …)</label>
+          <label class="check"><input type="checkbox" name="backspace"> Backspace erases the previous character</label>
+          <label>Keep at most <input type="number" name="maxLines" min="500" max="200000" step="500"> lines</label>
+          <label>Font size <input type="number" name="fontSize" min="8" max="32"> px</label>
+        </fieldset>
+        <fieldset>
+          <legend>Sending files</legend>
+          <label>Chunk size <input type="number" name="chunkSize" min="1" max="65536"> bytes</label>
+          <label>Pause after each chunk <input type="number" name="chunkDelay" min="0" max="10000"> ms</label>
+          <label>Pause after each line (\n) <input type="number" name="lineDelay" min="0" max="10000"> ms</label>
+          <p class="hint">Leave pauses at 0 for full speed. Add a pause if a slow device
+            (or a MicroPython/BASIC prompt) drops characters.</p>
+          <label class="check"><input type="checkbox" name="confirmDrop"> Ask before sending a dropped file</label>
+        </fieldset>
+      </div>
+      <div class="dialog-buttons">
+        <button value="reset" id="settings-reset" type="button" class="link">Restore defaults</button>
+        <div class="spacer"></div>
+        <button value="ok" class="primary">Done</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
