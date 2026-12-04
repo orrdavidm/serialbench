@@ -91,7 +91,8 @@ jobs:
 
             * **Windows (most PCs):** the `x64` `.msi` or `x64-setup.exe`
             * **Windows on ARM (Surface Pro X / Copilot+ PCs):** the `arm64-setup.exe`
-            * **macOS (any Mac):** the `universal.dmg`. First launch: right-click the app, choose **Open**.
+              The installer isn't signed yet, so if Windows shows "Windows protected your PC", click **More info → Run anyway**.
+            * **macOS (any Mac):** the `universal.dmg`. Drag SerialBench to Applications and open it. The first time, macOS blocks it: go to **System Settings → Privacy & Security**, scroll down, click **Open Anyway** and confirm.
             * **Linux:** `.deb` (Ubuntu/Debian), `.rpm` (Fedora) or `.AppImage` (anything). `amd64`/`x86_64` = most PCs, `arm64`/`aarch64` = Raspberry Pi 4/5 and ARM laptops.
               Then once: `sudo usermod -aG dialout $USER` and log out/in.
           releaseDraft: true

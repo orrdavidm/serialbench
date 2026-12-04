@@ -32,8 +32,8 @@ Download the installer for your system from the project's **Releases** page:
 | Linux x86-64 | `..._amd64.deb`, `...x86_64.rpm`, `..._amd64.AppImage` |
 | Linux ARM64 (Raspberry Pi 4/5, ARM laptops) | `..._arm64.deb`, `...aarch64.rpm`, `..._aarch64.AppImage` |
 
-- **Windows:** most USB adapters work out of the box. Boards with CH340 or CP210x chips may need the vendor's driver.
-- **macOS:** the app is unsigned, so the first time, right-click it and choose **Open**.
+- **Windows:** the installer isn't signed yet, so Windows may show "Windows protected your PC". Click **More info → Run anyway**. Most USB adapters work out of the box. Boards with CH340 or CP210x chips may need the vendor's driver.
+- **macOS:** the app isn't signed yet, so macOS blocks it the first time you open it. Go to **System Settings → Privacy & Security**, scroll down, click **Open Anyway** and confirm. You only need to do this once.
 - **Linux:** add yourself to the serial group once, then log out and back in:
   ```bash
   sudo usermod -aG dialout $USER
