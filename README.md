@@ -129,3 +129,7 @@ Artifacts.
 
 The **CI** workflow runs `cargo fmt`, `clippy` and a JS syntax check on
 Windows, macOS and Linux for every push and pull request.
+
+## License
+
+MIT. See [LICENSE](LICENSE).

@@ -3,6 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "description": "Simple, reliable cross-platform serial terminal",
+  "license": "MIT",
   "scripts": {
     "dev": "tauri dev",
     "build": "tauri build",

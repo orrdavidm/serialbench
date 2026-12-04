@@ -3,6 +3,7 @@ name = "serialbench"
 version = "0.1.0"
 description = "A simple, reliable cross-platform serial terminal for students"
 edition = "2021"
+license = "MIT"
 
 [lib]
 name = "serialbench_lib"
